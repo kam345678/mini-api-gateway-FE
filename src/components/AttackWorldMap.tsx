@@ -8,7 +8,6 @@ interface Props {
   data: GeoAttack[];
 }
 
-
 function createCyberMarker(totalAttacks: number, attackTypes: string[]) {
   const isCritical = attackTypes.some((type) =>
     ["SQL Injection", "RCE", "Command Injection"].includes(type),
@@ -47,7 +46,6 @@ function ResizeHandler() {
         //   pan: false,
         //   debounceMoveend: true,
         // });
-
         // map.fitBounds(
         //   [
         //     [-60, -180],
@@ -113,7 +111,6 @@ export default function AttackWorldMap({ data }: Props) {
             [-85, -180],
             [85, 180],
           ]}
-          
           maxBoundsViscosity={1.0}
           worldCopyJump={false}
           style={{
@@ -125,8 +122,9 @@ export default function AttackWorldMap({ data }: Props) {
           className="h-full w-full"
         >
           <TileLayer
-            attribution="&copy; OpenStreetMap contributors &copy; CARTO"
-            url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            className="map-tiles-dark"
             noWrap={true}
           />
           <ResizeHandler />
