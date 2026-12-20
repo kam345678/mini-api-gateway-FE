@@ -49,16 +49,16 @@ export function useSimulator() {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       let originLabel = '📍 IP ตัวเอง';
       let simIp: string | undefined;
+      const country =
+        originMode === 'country' ? getCountryOption(countryCode) ?? SIM_COUNTRIES[0] : undefined;
 
-      if (originMode === 'country') {
-        const country = getCountryOption(countryCode) ?? SIM_COUNTRIES[0];
-        simIp = ipPoolRef.current.next(country, ipMode);
-        // jitter พิกัดเล็กน้อยกันจุดซ้อนทับกันเป๊ะๆ บนแผนที่
+      if (country) {
+        // backend จะสุ่ม IP ที่อยู่ประเทศนี้จริง (GeoLite2) ให้เอง
+        // ส่ง X-Sim-Ip เฉพาะตอนโหมด repeat ที่มี IP เดิมจาก backend ครบ pool แล้ว
+        const repeatIp = ipPoolRef.current.pick(country, ipMode);
         headers['X-Sim-Mode'] = 'true';
         headers['X-Sim-Country'] = country.code;
-        headers['X-Sim-Ip'] = simIp;
-       
-        originLabel = `${simIp}`;
+        if (repeatIp) headers['X-Sim-Ip'] = repeatIp;
       } else {
         headers['X-Sim-Mode'] = 'true';
       }
@@ -75,10 +75,16 @@ export function useSimulator() {
       let message = '';
       try {
         const data = await res.json();
-        
+        // IP ที่ backend สุ่มให้ (เฉพาะโหมดเลือกประเทศ โหมด IP ตัวเองไม่ต้องเก็บ)
+        if (country && typeof data?.simulatedIp === 'string') simIp = data.simulatedIp;
         message = res.ok ? 'Allowed' : 'Blocked';
       } catch {
         message = res.ok ? 'Allowed' : 'Blocked';
+      }
+
+      if (country && simIp) {
+        ipPoolRef.current.remember(country, simIp);
+        originLabel = simIp;
       }
 
       const entry: ActivityEntry = {

@@ -1,47 +1,34 @@
 import { SimCountry } from './simCountries';
 
-function randomOctet(): number {
-  return Math.floor(Math.random() * 255);
-}
-
-/** สุ่ม IP โดยใช้ prefix ของประเทศนั้น ๆ ต่อด้วย octet สุ่ม (แค่ให้ดูสมจริง ไม่ได้อ้างอิงการจัดสรรจริง) */
-export function generateFakeIp(country: SimCountry): string {
-  const prefix = country.ipPrefixes[Math.floor(Math.random() * country.ipPrefixes.length)];
-  const dotsInPrefix = prefix.split('.').filter(Boolean).length;
-  const remainingOctets = 4 - dotsInPrefix;
-  const rest = Array.from({ length: remainingOctets }, () => randomOctet()).join('.');
-  return `${prefix}${rest}`;
-}
+const REPEAT_POOL_SIZE = 5;
 
 /**
- * IpPool: จัดการ IP ต่อประเทศ
- * - mode "unique": สุ่มใหม่ทุกครั้ง (กันซ้ำแบบเบาๆ ด้วย used-set)
- * - mode "repeat": สุ่มไว้ล่วงหน้าเป็น pool เล็กๆ (5 ตัว) แล้วสุ่มเลือกจาก pool ซ้ำได้
+ * IpPool: จำ IP ที่ backend สุ่มให้ แยกตามประเทศ
+ * - IP จริงสุ่มที่ backend (ตรงประเทศตาม GeoLite2) frontend ไม่สุ่มเองแล้ว
+ * - mode "unique": ไม่ส่ง IP ไป ให้ backend สุ่มใหม่ทุกครั้ง
+ * - mode "repeat": สะสม IP ที่ backend ให้มาจนครบ 5 ตัว แล้วสุ่มเลือกจาก pool ซ้ำ
  */
 export class IpPool {
-  private usedIps = new Set<string>();
-  private repeatPool: string[] = [];
+  private pools = new Map<string, string[]>();
 
-  next(country: SimCountry, mode: 'unique' | 'repeat'): string {
-    if (mode === 'repeat') {
-      if (this.repeatPool.length === 0) {
-        this.repeatPool = Array.from({ length: 5 }, () => generateFakeIp(country));
-      }
-      return this.repeatPool[Math.floor(Math.random() * this.repeatPool.length)];
-    }
+  /** IP ที่จะส่งไปใน X-Sim-Ip หรือ undefined เพื่อให้ backend สุ่มใหม่ */
+  pick(country: SimCountry, mode: 'unique' | 'repeat'): string | undefined {
+    if (mode !== 'repeat') return undefined;
+    const pool = this.pools.get(country.code) ?? [];
+    if (pool.length < REPEAT_POOL_SIZE) return undefined;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
 
-    // unique mode
-    let ip = generateFakeIp(country);
-    let attempts = 0;
-    while (this.usedIps.has(ip) && attempts < 5) {
-      ip = generateFakeIp(country);
-      attempts++;
+  /** บันทึก IP ที่ backend สุ่มให้ไว้ใช้ในโหมด repeat */
+  remember(country: SimCountry, ip: string) {
+    const pool = this.pools.get(country.code) ?? [];
+    if (pool.length < REPEAT_POOL_SIZE && !pool.includes(ip)) {
+      pool.push(ip);
+      this.pools.set(country.code, pool);
     }
-    this.usedIps.add(ip);
-    return ip;
   }
 
   resetPool() {
-    this.repeatPool = [];
+    this.pools.clear();
   }
 }

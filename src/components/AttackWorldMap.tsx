@@ -33,40 +33,22 @@ function ResizeHandler() {
 
   useEffect(() => {
     const container = map.getContainer();
-    const target = container.parentElement ?? container;
-
-    let timer: ReturnType<typeof setTimeout>;
+    let frame = 0;
 
     const invalidate = () => {
-      clearTimeout(timer);
-
-      timer = setTimeout(() => {
-        // map.invalidateSize({
-        //   animate: false,
-        //   pan: false,
-        //   debounceMoveend: true,
-        // });
-        // map.fitBounds(
-        //   [
-        //     [-60, -180],
-        //     [60, 180],
-        //   ],
-        //   {
-        //     animate: false,
-        //     padding: [0, 0],
-        //   },
-        // );
-      }, 100);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        map.invalidateSize({ animate: false, pan: false });
+      });
     };
+
     const observer = new ResizeObserver(invalidate);
-
-    observer.observe(target);
-
+    observer.observe(container);
     invalidate();
 
     return () => {
       observer.disconnect();
-      clearTimeout(timer);
+      cancelAnimationFrame(frame);
     };
   }, [map]);
 
