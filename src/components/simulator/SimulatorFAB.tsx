@@ -14,7 +14,7 @@ export default function SimulatorFAB() {
       <button
         onClick={() => setIsOpen(true)}
         title="เปิด Traffic Simulator"
-        className="fixed bottom-5 right-5 z-[2000] flex h-12 w-12 items-center justify-center border border-block/50 bg-block/20 text-block shadow-lg backdrop-blur-sm transition-transform hover:scale-105 hover:bg-block/30"
+        className="fixed bottom-12 right-6 z-[2000] flex h-12 w-12 items-center justify-center border border-block/50 bg-block/20 text-block shadow-lg backdrop-blur-sm transition-transform hover:scale-105 hover:bg-block/30"
       >
         <FlaskConical size={20} />
       </button>

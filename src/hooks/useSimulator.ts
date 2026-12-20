@@ -3,7 +3,7 @@ import {  AttackKind, randomAttackKind,getAttackPreset } from '../lib/attackPayl
 import { IpPool } from '../lib/fakeIp';
 import { getCountryOption, SIM_COUNTRIES } from '../lib/simCountries';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 const BURST_INTERVAL_MS = 1200; // ยิงห่างกันอย่างน้อยเท่านี้ กันถล่ม backend โดยไม่ตั้งใจ
 const BURST_MAX_COUNT = 40; // burst หนึ่งรอบยิงได้สูงสุดเท่านี้แล้วหยุดเอง
 

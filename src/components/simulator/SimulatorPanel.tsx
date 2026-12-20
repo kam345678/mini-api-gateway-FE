@@ -4,7 +4,7 @@ import { useSimulator } from '../../hooks/useSimulator';
 import { ATTACK_ORDER, getAttackPreset } from '../../lib/attackPayloads';
 import { SIM_COUNTRIES, countryLabel } from '../../lib/simCountries';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 interface Props {
   open: boolean;

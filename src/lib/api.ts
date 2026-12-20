@@ -6,7 +6,7 @@ import {
   CountryStat,
 } from '../types/log';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export async function fetchRecentLogs(limit = 100): Promise<LogEntry[]> {
   const res = await fetch(`${API_URL}/logs?limit=${limit}`);
